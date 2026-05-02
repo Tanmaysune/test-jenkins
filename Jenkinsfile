@@ -1,13 +1,11 @@
 pipeline {
-
     agent any
 
     environment {
-        DOCKER_IMAGE = 'hello-world-python:latest'
+        DOCKER_IMAGE = 'python:3.9-slim' // Docker image name
     }
 
     stages {
-
         stage('Checkout') {
             steps {
                 git branch: 'main', url: 'https://github.com/Tanmaysune/test-jenkins.git'
@@ -17,6 +15,7 @@ pipeline {
         stage('Docker Build') {
             steps {
                 script {
+                    // Check if Dockerfile exists
                     if (fileExists('Dockerfile')) {
                         sh "docker build -t ${env.DOCKER_IMAGE} ."
                     } else {
@@ -26,7 +25,7 @@ pipeline {
             }
         }
 
-        stage('Docker Run (optional)') {
+        stage('Docker Run (Optional)') {
             steps {
                 sh "docker run --rm ${env.DOCKER_IMAGE}"
             }
@@ -35,10 +34,10 @@ pipeline {
 
     post {
         success {
-            echo 'Success'
+            echo 'Python application Docker image built successfully.'
         }
         failure {
-            echo 'Failure'
+            echo 'Docker build or run failed.'
         }
     }
 }
